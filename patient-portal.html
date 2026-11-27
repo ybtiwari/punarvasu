@@ -55,6 +55,8 @@
     .panel.active { display: block; }
     .panel-title { font-family: var(--serif); font-size: 24px; color: var(--navy); margin-bottom: 6px; }
     .panel-sub { font-size: 14px; color: var(--ink3); margin-bottom: 28px; }
+    .wa-talk { display: none; align-items: center; justify-content: center; gap: 8px; background: #128C7E; color: #fff; text-decoration: none; border-radius: 10px; padding: 12px 16px; font-size: 15px; font-weight: 600; margin: 0 0 14px; box-shadow: 0 2px 6px rgba(0,0,0,.12); }   /* TALK-S5 */
+    .wa-talk.on { display: flex; } .wa-talk small { display: block; font-weight: 400; font-size: 12px; opacity: .9; }
     .info-card { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 20px 22px; margin-bottom: 16px; }
     /* MY-PROGRESS */
     .my-progress { border-color: var(--teal); }
@@ -332,6 +334,7 @@
 
       <!-- MY-COMPLAINTS-HOME: the page the home-screen button opens (start_url ?open=complaints); everything else is in the menu -->
       <div class="panel" id="panel-complaints">
+        <a class="wa-talk" target="_blank" rel="noopener"></a><!-- TALK-S5 -->
         <div class="info-card checkin-card" id="dash-noted" style="display:none;"></div>
       </div>
 
@@ -339,6 +342,7 @@
       <div class="panel active" id="panel-dashboard">
         <div class="panel-title" id="dash-greeting">Good day</div>
         <div class="panel-sub">Welcome to your patient portal.</div>
+        <a class="wa-talk" target="_blank" rel="noopener"></a><!-- TALK-S5 -->
         <div class="info-card draft-card" id="dash-draft" style="display:none;"></div><!-- INCOMPLETE-CASE -->
         <div class="info-card checkin-card" id="dash-checkin" style="display:none;"></div><!-- WELLBEING-CHECKIN -->
         <div class="info-card my-progress" id="dash-progress" style="display:none;"></div><!-- MY-PROGRESS -->
@@ -474,8 +478,31 @@ const T = {
   gu: { greeting:"નમસ્તે", complaints:"મારી તકલીફો", dashboard:"ડેશબોર્ડ", messages:"સંદેશા", casefile:"મારી કેસ ફાઈલ", appointments:"એપોઈન્ટમેન્ટ", forum:"સામુદાયિક ફોરમ", signout:"સાઈન આઉટ", send:"મોકલો", newpost:"+ નવી પોસ્ટ" }
 };
 
+// TALK-S5: "Talk to the clinic on WhatsApp" - opens WhatsApp on the patient's phone, in the chat with the clinic's own WhatsApp number,
+// with a first line typed in (they press Send). Their message reaches the doctor's chat panel, and the doctor can then reply freely
+// for 24 hours. The number is asked from the clinic's WhatsApp sender (it is the number patients write to); no number, no button.
+const WA_TALK = {
+  en: ['💬 Talk to the clinic on WhatsApp', 'Opens WhatsApp — press Send', 'Namaste Doctor, I would like to talk.'],
+  hi: ['💬 क्लिनिक से WhatsApp पर बात करें', 'WhatsApp खुलेगा — Send दबाएँ', 'नमस्ते डॉक्टर, मुझे आपसे बात करनी है।'],
+  gu: ['💬 ક્લિનિક સાથે WhatsApp પર વાત કરો', 'WhatsApp ખુલશે — Send દબાવો', 'નમસ્તે ડૉક્ટર, મારે તમારી સાથે વાત કરવી છે.']
+};
+let waTalkNumber = '';
+function paintWaTalk() {
+  const t = WA_TALK[currentLang] || WA_TALK.en;
+  document.querySelectorAll('.wa-talk').forEach(a => {
+    if (!waTalkNumber) { a.classList.remove('on'); return; }
+    a.href = 'https://wa.me/' + waTalkNumber + '?text=' + encodeURIComponent(t[2]);
+    a.innerHTML = '<span>' + t[0] + '<small>' + t[1] + '</small></span>';
+    a.classList.add('on');
+  });
+}
+fetch('https://punarvasu-whatsapp.dr-yogeshwartiwari4.workers.dev/number').then(r => r.json()).then(j => {
+  if (j && j.ok && /^\d{11,15}$/.test(j.number || '')) { waTalkNumber = j.number; paintWaTalk(); }
+}).catch(() => { /* no button when the number cannot be read */ });
+
 window.setLang = function(lang) {
   currentLang = lang;
+  paintWaTalk();   // TALK-S5
   document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
   event.target.classList.add('active');
   applyTranslations();
@@ -493,6 +520,7 @@ window.setLang = function(lang) {
 
 function applyTranslations() {
   const t = T[currentLang];
+  paintWaTalk();   // TALK-S5: in the language the portal shows
   document.getElementById('dash-greeting').textContent = t.greeting + (currentUser ? ', ' + (shownName()) : '');
   document.querySelector('[data-panel="complaints"]').innerHTML = `<span class="nav-icon">📝</span> ${t.complaints}`;
   document.querySelector('[data-panel="dashboard"]').innerHTML  = `<span class="nav-icon">🏠</span> ${t.dashboard}`;
