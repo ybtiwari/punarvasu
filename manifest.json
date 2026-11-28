@@ -1,6 +1,6 @@
 {
-  "name": "My complaints - Punarvasu Clinic",
-  "short_name": "My complaints",
+  "name": "My Complaint Box - Punarvasu Clinic",
+  "short_name": "Complaint Box",
   "description": "Note each complaint for Dr. Tiwari - your Punarvasu Clinic account is in the menu",
   "start_url": "/patient-portal.html?open=complaints",
   "display": "standalone",

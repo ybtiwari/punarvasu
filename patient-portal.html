@@ -308,7 +308,7 @@
   <div class="portal-body">
 
     <div class="sidebar">
-      <div class="nav-item" data-panel="complaints"><span class="nav-icon">📝</span> My complaints</div><!-- MY-COMPLAINTS-HOME -->
+      <div class="nav-item" data-panel="complaints"><span class="nav-icon">📝</span> My Complaint Box</div><!-- MY-COMPLAINTS-HOME -->
       <div class="nav-item active" data-panel="dashboard"><span class="nav-icon">🏠</span> Dashboard</div>
       <div class="nav-item" data-panel="messenger"><span class="nav-icon">💬</span> Messages</div>
       <div class="nav-item" data-panel="casefile"><span class="nav-icon">📋</span> My Case File</div>
@@ -325,7 +325,7 @@
       </div>
 
         <div id="installPrompt" style="display:none;background:var(--teal);color:white;border-radius:8px;padding:14px 18px;margin-bottom:16px;align-items:center;justify-content:space-between;gap:12px;">
-          <span id="installPromptText" style="font-size:14px;">📱 Put “My complaints” on your home screen - one tap to note a complaint</span>
+          <span id="installPromptText" style="font-size:14px;">📱 Put “My Complaint Box” on your home screen - one tap to note a complaint</span>
           <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
             <button id="installBtn" style="background:white;color:var(--teal);border:none;border-radius:4px;padding:7px 16px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;">Add to Home Screen</button>
             <button onclick="document.getElementById('installPrompt').style.display='none';sessionStorage.setItem('installDismissed','1')" style="background:rgba(255,255,255,0.2);border:none;color:white;border-radius:4px;padding:7px 10px;font-size:16px;cursor:pointer;line-height:1;">✕</button>
@@ -473,9 +473,9 @@ let currentLang = 'en';
 
 // TRANSLATIONS
 const T = {
-  en: { greeting:"Good day", complaints:"My complaints", dashboard:"Dashboard", messages:"Messages", casefile:"My Case File", appointments:"Appointments", forum:"Community Forum", signout:"Sign out", send:"Send", newpost:"+ New Post" },
-  hi: { greeting:"नमस्ते", complaints:"मेरी तकलीफ़ें", dashboard:"डैशबोर्ड", messages:"संदेश", casefile:"मेरी केस फ़ाइल", appointments:"अपॉइंटमेंट", forum:"सामुदायिक फ़ोरम", signout:"साइन आउट", send:"भेजें", newpost:"+ नई पोस्ट" },
-  gu: { greeting:"નમસ્તે", complaints:"મારી તકલીફો", dashboard:"ડેશબોર્ડ", messages:"સંદેશા", casefile:"મારી કેસ ફાઈલ", appointments:"એપોઈન્ટમેન્ટ", forum:"સામુદાયિક ફોરમ", signout:"સાઈન આઉટ", send:"મોકલો", newpost:"+ નવી પોસ્ટ" }
+  en: { greeting:"Good day", complaints:"My Complaint Box", dashboard:"Dashboard", messages:"Messages", casefile:"My Case File", appointments:"Appointments", forum:"Community Forum", signout:"Sign out", send:"Send", newpost:"+ New Post" },
+  hi: { greeting:"नमस्ते", complaints:"मेरा कंप्लेंट बॉक्स", dashboard:"डैशबोर्ड", messages:"संदेश", casefile:"मेरी केस फ़ाइल", appointments:"अपॉइंटमेंट", forum:"सामुदायिक फ़ोरम", signout:"साइन आउट", send:"भेजें", newpost:"+ नई पोस्ट" },
+  gu: { greeting:"નમસ્તે", complaints:"મારું કંપ્લેઇન્ટ બોક્સ", dashboard:"ડેશબોર્ડ", messages:"સંદેશા", casefile:"મારી કેસ ફાઈલ", appointments:"એપોઈન્ટમેન્ટ", forum:"સામુદાયિક ફોરમ", signout:"સાઈન આઉટ", send:"મોકલો", newpost:"+ નવી પોસ્ટ" }
 };
 
 // TALK-S5: "Talk to the clinic on WhatsApp" - opens WhatsApp on the patient's phone, in the chat with the clinic's own WhatsApp number,
@@ -1074,13 +1074,13 @@ const MC_BIG = {
   gu: { big: 'દબાવો અને તમારી તકલીફ બોલો', stop: 'સાંભળી રહ્યા છીએ… બોલવાનું પૂરું થાય ત્યારે અહીં દબાવો', check: 'નીચે લખેલા શબ્દો જોઈ લો, પછી ઉમેરો દબાવો.', nomic: 'બોલવા માટે: નીચેના બોક્સ પર દબાવો અને કીબોર્ડનું માઇક્રોફોન બટન વાપરો.' }
 };
 const MC_TEXT = {
-  en: { title: '📝 My complaints', hint: 'Write down each complaint whenever you notice it - what you feel, where, and what makes it worse or better. Dr. Tiwari reads them together at your next consultation.',
+  en: { title: '📝 My Complaint Box', hint: 'Write down each complaint whenever you notice it - what you feel, where, and what makes it worse or better. Dr. Tiwari reads them together at your next consultation.',
         ph: 'e.g. pain in both knees, worse on stairs', add: 'Add', sent: 'sent to the doctor', remove: 'Remove', speak: 'Speak', stop: 'Stop', listening: 'Listening…',
         err: 'Could not save. Please check your internet connection and try again.', mic: 'The microphone is blocked. Allow it for this page, or type the complaint.' },
-  hi: { title: '📝 मेरी तकलीफ़ें', hint: 'जब भी कोई तकलीफ़ महसूस हो, उसे यहाँ लिखें - क्या महसूस होता है, कहाँ, और किससे बढ़ती या घटती है। डॉ. तिवारी अगले परामर्श में इन्हें एक साथ पढ़ेंगे।',
+  hi: { title: '📝 मेरा कंप्लेंट बॉक्स', hint: 'जब भी कोई तकलीफ़ महसूस हो, उसे यहाँ लिखें - क्या महसूस होता है, कहाँ, और किससे बढ़ती या घटती है। डॉ. तिवारी अगले परामर्श में इन्हें एक साथ पढ़ेंगे।',
         ph: 'जैसे: दोनों घुटनों में दर्द, सीढ़ी चढ़ने पर बढ़ता है', add: 'जोड़ें', sent: 'डॉक्टर को भेजा गया', remove: 'हटाएँ', speak: 'बोलें', stop: 'रोकें', listening: 'सुन रहे हैं…',
         err: 'सेव नहीं हो सका। इंटरनेट जाँचें और फिर से कोशिश करें।', mic: 'माइक्रोफ़ोन बंद है। इस पेज के लिए अनुमति दें, या तकलीफ़ लिखें।' },
-  gu: { title: '📝 મારી તકલીફો', hint: 'જ્યારે પણ કોઈ તકલીફ લાગે, તેને અહીં લખો - શું લાગે છે, ક્યાં, અને શાનાથી વધે કે ઘટે છે. ડૉ. તિવારી આગલા કન્સલ્ટેશનમાં આ બધું સાથે વાંચશે.',
+  gu: { title: '📝 મારું કંપ્લેઇન્ટ બોક્સ', hint: 'જ્યારે પણ કોઈ તકલીફ લાગે, તેને અહીં લખો - શું લાગે છે, ક્યાં, અને શાનાથી વધે કે ઘટે છે. ડૉ. તિવારી આગલા કન્સલ્ટેશનમાં આ બધું સાથે વાંચશે.',
         ph: 'દા.ત. બંને ઘૂંટણમાં દુખાવો, દાદરા ચઢતાં વધે', add: 'ઉમેરો', sent: 'ડૉક્ટરને મોકલ્યું', remove: 'કાઢી નાખો', speak: 'બોલો', stop: 'રોકો', listening: 'સાંભળી રહ્યા છીએ…',
         err: 'સેવ ન થયું. ઇન્ટરનેટ તપાસો અને ફરી પ્રયત્ન કરો.', mic: 'માઇક્રોફોન બંધ છે. આ પેજ માટે મંજૂરી આપો, અથવા તકલીફ લખો.' }
 };
@@ -1830,7 +1830,7 @@ if (isIOS) {
   // install API, so we show static instructions instead and repurpose the
   // button as an explainer rather than a trigger.
   if (installPromptText) {
-    installPromptText.textContent = '📱 To put “My complaints” on your Home Screen: tap the Share icon below, then "Add to Home Screen"';
+    installPromptText.textContent = '📱 To put “My Complaint Box” on your Home Screen: tap the Share icon below, then "Add to Home Screen"';
   }
   if (installBtn) installBtn.style.display = 'none';
   showInstallPrompt();
