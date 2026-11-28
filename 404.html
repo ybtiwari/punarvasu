@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page not found — Punarvasu Clinic</title>
+<script>
+/* LINK-FIX: WhatsApp's template buttons percent-encode the part of the link after https://punarvasu.clinic/, so
+ * "patient-portal.html?uid=..&token=..&open=complaints" arrives as "patient-portal.html%3Fuid%3D..%26token%3D..". GitHub Pages
+ * then looks for a file of that whole name and lands here. This page undoes that one layer of encoding and goes on to the
+ * real page. Only %3F ? %26 & %3D = %25 % are decoded (in one pass), so the link comes out right whether or not WhatsApp also
+ * encoded the % signs already in the link. Only pages of this site are opened. */
+(function () {
+  try {
+    var PAGES = ['patient-portal.html', 'tell-your-story.html', 'patient_intake_wizard.html', 'intake.html'];
+    var raw = location.pathname + location.search + location.hash;
+    if (!/%3F/i.test(location.pathname)) return;
+    var fixed = raw.replace(/%(3F|26|3D|25)/gi, function (m, h) { return { '3F': '?', '26': '&', '3D': '=', '25': '%' }[h.toUpperCase()]; });
+    for (var i = 0; i < PAGES.length; i++) {
+      var at = fixed.lastIndexOf(PAGES[i] + '?');
+      if (at !== -1) { location.replace('/' + fixed.slice(at)); return; }
+    }
+  } catch (e) { /* show the page below */ }
+})();
+</script>
+<style>
+  :root { --ink: #1d2a2a; --muted: #5d6b6b; --teal: #0E6B66; --bg: #faf8f4; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #eef2f1; --muted: #a8b5b4; --teal: #4fb3ad; --bg: #141a1a; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 440px; margin: 0 auto; padding: 48px 16px; }
+  h1 { font-size: 22px; margin: 0 0 12px; }
+  p { margin: 0 0 14px; color: var(--muted); }
+  a { color: var(--teal); }
+</style>
+</head>
+<body>
+<main>
+  <h1>This page was not found</h1>
+  <p>The link may be old or incomplete. Please ask the clinic on WhatsApp for a new link.</p>
+  <p lang="hi">यह पेज नहीं मिला। कृपया क्लिनिक से WhatsApp पर नया लिंक माँगें।</p>
+  <p lang="gu">આ પેજ મળ્યું નથી. કૃપા કરીને ક્લિનિક પાસે WhatsApp પર નવી લિંક માંગો.</p>
+  <p><a href="/">Punarvasu Clinic — home</a></p>
+</main>
+</body>
+</html>
