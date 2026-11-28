@@ -14,6 +14,13 @@
 (function () {
   try {
     var PAGES = ['patient-portal.html', 'tell-your-story.html', 'patient_intake_wizard.html', 'intake.html'];
+    /* LINK-FIX-2: the complaints_link template's button link was saved as https://punarvasu.clinic/{{1}}{{1}}, so WhatsApp
+     * fills one {{1}} and leaves the other as text: the link arrives as /%7B%7B1%7D%7Dpatient-portal.html?uid=..&token=..
+     * Any {{...}} left in the path is dropped, and a page of this site is opened with the link's own ?query untouched. */
+    var path = location.pathname;
+    try { path = decodeURIComponent(path); } catch (e) { /* keep it as it came */ }
+    var clean = path.replace(/\{\{[^}]*\}\}/g, '').replace(/^\/+/, '');
+    if (clean !== path.replace(/^\/+/, '') && PAGES.indexOf(clean) !== -1) { location.replace('/' + clean + location.search + location.hash); return; }
     var raw = location.pathname + location.search + location.hash;
     if (!/%3F/i.test(location.pathname)) return;
     var fixed = raw.replace(/%(3F|26|3D|25)/gi, function (m, h) { return { '3F': '?', '26': '&', '3D': '=', '25': '%' }[h.toUpperCase()]; });
