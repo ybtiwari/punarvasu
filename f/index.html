@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Punarvasu Clinic</title>
+<!-- SHORT-LINK: https://punarvasu.clinic/f/?<code> - the clinic's short link (sent by WhatsApp Web when the clinic number could not send).
+     The WhatsApp sender looks the code up and sends the patient on to their own page. Nothing is stored here. -->
+<script>
+(function () {
+  var code = location.search.replace(/^\?/, '');
+  if (/^[A-Za-z0-9]{12}$/.test(code)) location.replace('https://punarvasu-whatsapp.dr-yogeshwartiwari4.workers.dev/f/' + code);
+  else document.addEventListener('DOMContentLoaded', function () { document.getElementById('msg').textContent = 'This link is not complete. Please ask the clinic on WhatsApp for a new one.'; });
+})();
+</script>
+<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#f0ede8;color:#1a1a18;padding:32px 20px;text-align:center}</style>
+</head>
+<body>
+<p id="msg">Opening your page…</p>
+</body>
+</html>
