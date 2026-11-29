@@ -3,6 +3,17 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <script>
+  // BTN-S1: the story_link_btn button opens this page with ?uid=...&open=story&lang=..; the story is told on tell-your-story.html,
+  // so the patient is passed straight on to it (no sign-in needed there - the link only carries their id).
+  (function () {
+    try {
+      var q = new URLSearchParams(location.search), uid = q.get('uid') || '', lang = q.get('lang') || '';
+      if (q.get('open') === 'story' && /^[A-Za-z0-9_-]{6,128}$/.test(uid))
+        location.replace('/tell-your-story.html?uid=' + encodeURIComponent(uid) + (/^(en|hi|gu)$/.test(lang) ? '&lang=' + lang : ''));
+    } catch (e) { /* an old browser: the portal opens as usual */ }
+  })();
+  </script>
   <title>Patient Portal — Punarvasu Clinic</title>
   <link rel="manifest" href="/manifest.json"/>
   <link rel="apple-touch-icon" href="/icon-mic-180.png"/><!-- SPEAK-BUTTON: the home-screen button is a microphone -->
