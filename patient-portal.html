@@ -8,9 +8,12 @@
   // so the patient is passed straight on to it (no sign-in needed there - the link only carries their id).
   (function () {
     try {
-      var q = new URLSearchParams(location.search), uid = q.get('uid') || '', lang = q.get('lang') || '';
+      var q = new URLSearchParams(location.search), uid = q.get('uid') || '', k = q.get('k') || '', lang = q.get('lang') || '';
+      var L = /^(en|hi|gu)$/.test(lang) ? '&lang=' + lang : '';
       if (q.get('open') === 'story' && /^[A-Za-z0-9_-]{6,128}$/.test(uid))
-        location.replace('/tell-your-story.html?uid=' + encodeURIComponent(uid) + (/^(en|hi|gu)$/.test(lang) ? '&lang=' + lang : ''));
+        location.replace('/tell-your-story.html?uid=' + encodeURIComponent(uid) + L);
+      else if (q.get('open') === 'story' && /^[a-z0-9]{6,16}$/.test(k))   // NPL-S1: the New patient link (the clinic's invite code)
+        location.replace('/tell-your-story.html?k=' + k + L);
     } catch (e) { /* an old browser: the portal opens as usual */ }
   })();
   </script>
