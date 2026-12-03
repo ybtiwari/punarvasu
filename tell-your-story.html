@@ -174,6 +174,9 @@ if (urlLang !== 'en' && urlLang !== 'hi' && urlLang !== 'gu') urlLang = '';
 var uid = (P.get('uid') || '').trim();
 var testMode = P.get('test') === '1';
 var byDoctor = P.get('by') === 'doctor';
+// GENERALS-PART: part=physical / part=mental - only the physical (or only the mental) general questions, sent on their own
+var PART = /^(physical|mental)$/.test((P.get('part') || '').toLowerCase()) ? P.get('part').toLowerCase() : '';
+var MENTAL_IDS = ['anger', 'grief', 'consolation', 'fears', 'company', 'nature'];
 // APPROVE-FIRST: ?k=<the clinic's current link code> - the universal new-patient link. What is sent becomes a request for Dr. Tiwari to
 // approve; no account is made here. A link with neither a patient id nor a code (the old plain link) is no longer in use.
 var inviteKey = (P.get('k') || '').trim().slice(0, 64);
@@ -185,6 +188,8 @@ var L = urlLang || 'en';
 
 // ============================================================ the words on the screen: [English, Hindi, Gujarati]
 var T = {
+  partPhysical: ['A few questions about your general health - hunger, thirst, sleep, sweat and the like. It takes about 3 minutes.', 'आपकी सामान्य सेहत के बारे में कुछ सवाल - भूख, प्यास, नींद, पसीना आदि। लगभग 3 मिनट लगेंगे।', 'તમારા સામાન્ય સ્વાસ્થ્ય વિશે થોડા સવાલ - ભૂખ, તરસ, ઊંઘ, પરસેવો વગેરે. લગભગ 3 મિનિટ લાગશે.'],
+  partMental: ['A few questions about your mind and nature - anger, grief, fears, company and the like. It takes about 2 minutes.', 'आपके मन और स्वभाव के बारे में कुछ सवाल - गुस्सा, दुःख, डर, लोगों का साथ आदि। लगभग 2 मिनट लगेंगे।', 'તમારા મન અને સ્વભાવ વિશે થોડા સવાલ - ગુસ્સો, દુઃખ, ડર, લોકોનો સાથ વગેરે. લગભગ 2 મિનિટ લાગશે.'],
   pageTitle: ['Tell us your problem — Punarvasu Clinic', 'अपनी तकलीफ़ बताइए — पुनर्वसु क्लिनिक', 'તમારી તકલીફ જણાવો — પુનર્વસુ ક્લિનિક'],
   brand: ['Punarvasu Clinic', 'पुनर्वसु क्लिनिक', 'પુનર્વસુ ક્લિનિક'],
   doctor: ['Dr. Yogeshwar Tiwari (BHMS)', 'डॉ. योगेश्वर तिवारी (BHMS)', 'ડૉ. યોગેશ્વર તિવારી (BHMS)'],
@@ -548,7 +553,7 @@ var P_CLOCK = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
 var P_SKIP = '<path d="M5 12h11"/><path d="M12 7l5 5-5 5"/><path d="M20 6v12"/>';
 
 // ============================================================ what the patient has told us so far
-var GROUPS = ['you', 'main', 'others', 'general', 'extra', 'review'];
+var GROUPS = PART ? ['you', 'general', 'extra', 'review'] : ['you', 'main', 'others', 'general', 'extra', 'review'];   // GENERALS-PART: the parts this form has
 var GLAB = { you: 'sYou', main: 'sMain', others: 'sOthers', general: 'sGeneral', extra: 'sExtra', review: 'sCheck' };
 var S = freshState();          // the answers
 var known = null;              // the patient the link belongs to: { uid, name, phone, age, sex }
@@ -597,9 +602,9 @@ function sexKind(s) {
 }
 function effSex() { if (S.who === 'other') return S.oSex; return (known && sexKind(known.sex)) ? known.sex : S.sex; }   // FOR-WHOM: the questions are about the person it is for
 function askPeriods() { var k = sexKind(effSex()); return k === 'F' || k === 'O'; }
-function generalList() { var a = []; for (var i = 0; i < Q.length; i++) { if (Q[i].grp === 'main') continue; if (Q[i].id === 'periods' && !askPeriods()) continue; a.push('g_' + Q[i].id); } return a; }
+function generalList() { var a = []; for (var i = 0; i < Q.length; i++) { if (Q[i].grp === 'main') continue; if (PART && (MENTAL_IDS.indexOf(Q[i].id) >= 0) !== (PART === 'mental')) continue; if (Q[i].id === 'periods' && !askPeriods()) continue; a.push('g_' + Q[i].id); } return a; }
 function ccList() { var a = []; for (var i = 0; i < Q.length; i++) if (Q[i].grp === 'main') a.push('g_' + Q[i].id); return a; }   // CC-DETAILS
-function stepsList() { return ['you', 'main'].concat(ccList(), ['others'], generalList(), ['extra', 'review']); }
+function stepsList() { return PART ? ['you'].concat(generalList(), ['extra', 'review']) : ['you', 'main'].concat(ccList(), ['others'], generalList(), ['extra', 'review']); }   // GENERALS-PART
 function groupOf(step) { return step.indexOf('g_') === 0 ? (Qby[step.slice(2)].grp === 'main' ? 'main' : 'general') : step; }
 function groupSteps(g) { return stepsList().filter(function (x) { return groupOf(x) === g; }); }
 function firstOfGroup(g) { return g === 'general' ? generalList()[0] : g; }
@@ -620,6 +625,11 @@ function buildStory() {
   var main = clean(S.main), since = clean(S.since), better = clean(S.better), extra = clean(S.extra), others = [], gen = [];
   S.others.forEach(function (o) { var c = clean(o); if (c) others.push(c); });
   generalList().forEach(function (id) { var l = qLine(Qby[id.slice(2)]); if (l) gen.push(l); });
+  if (PART) {   // GENERALS-PART: only the general questions
+    var pl = [(PART === 'mental' ? 'Mental general questions' : 'Physical general questions') + ' (answered on their own)'].concat(gen);
+    var xl = extra ? 'Comments: ' + extra : ''; if (xl) pl.push(xl);
+    return { story: pl.join('\n'), complaints: [], general: gen.concat(xl ? [xl] : []).join('\n') };
+  }
   var lines = [main];
   if (since) lines.push('Since when: ' + since);
   if (better) lines.push('Better or worse: ' + better);
@@ -630,8 +640,9 @@ function buildStory() {
   return { story: lines.join('\n'), complaints: [main].concat(others), general: gen.concat(extraLine ? [extraLine] : []).join('\n') };
 }
 
+if (testMode) window.__storyTest = { stepsList: stepsList, buildStory: buildStory };   // GENERALS-PART: for checking the form in test mode only (test=1 never sends)
 // ============================================================ saved on this phone until it is sent
-var DKEY = 'pvStorySteps1' + (testMode ? 'T' : '') + ':' + (uid || 'anon');
+var DKEY = 'pvStorySteps1' + (testMode ? 'T' : '') + (PART ? '-' + PART : '') + ':' + (uid || 'anon');   // GENERALS-PART: its own draft
 function loadDraft() {
   try {
     var raw = localStorage.getItem(DKEY); if (!raw) return null;
@@ -773,6 +784,7 @@ function otherHtml() {   // FOR-WHOM: the sender (only what the link does not al
 }
 function youHtml() {
   var h = uiLangRow();
+  if (PART) h += '<div class="note" style="margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#EEF2FA;color:#163d7a;font-size:15px;line-height:1.45">' + t(PART === 'mental' ? 'partMental' : 'partPhysical') + '</div>';   // GENERALS-PART
   if (S.who === 'other') {   // FOR-WHOM
     h += h1(t('namaste') + (known ? ', ' + esc(known.name) : ''), true);
     if (known) h += '<button type="button" class="notyou" data-act="notyou">' + t('notYou') + '</button>';
@@ -870,11 +882,11 @@ function reviewHtml() {
   S.others.forEach(function (o) { var c = clean(o); if (c) others.push(esc(c)); });
   var h = h1(t('reviewTitle'));
   if (S.who === 'other') h += rvGroup('you', '<p><b>' + t('forLine', { n: esc(clean(S.oName)) }) + '</b> &middot; ' + esc(S.oAge) + ' &middot; ' + esc(S.oSex) + '</p><p class="mu">' + t('sentAs', { n: esc(senderName()) }) + '</p>');   // FOR-WHOM
-  h += rvGroup('main', '<p>' + esc(clean(S.main)) + '</p>'
+  if (!PART) h += rvGroup('main', '<p>' + esc(clean(S.main)) + '</p>'
     + (since ? '<p class="mu"><b>' + t('lSince') + '</b> ' + esc(since) + '</p>' : '')
     + (better ? '<p class="mu"><b>' + t('lBetter') + '</b> ' + esc(better) + '</p>' : '')
     + '<div class="gr">' + ccList().map(function (id) { return cellHtml(Qby[id.slice(2)]); }).join('') + '</div>');   // CC-DETAILS
-  h += rvGroup('others', others.length ? '<p>' + others.join('<br>') + '</p>' : '<p class="mu">' + t('nothingAdded') + '</p>');
+  if (!PART) h += rvGroup('others', others.length ? '<p>' + others.join('<br>') + '</p>' : '<p class="mu">' + t('nothingAdded') + '</p>');
   var cells = ''; generalList().forEach(function (id) { cells += cellHtml(Qby[id.slice(2)]); });
   h += rvGroup('general', '<div class="gr">' + cells + '</div>');
   h += rvGroup('extra', clean(S.extra) ? '<p>' + esc(clean(S.extra)) + '</p>' : '<p class="mu">' + t('nothingAdded') + '</p>');
@@ -1035,10 +1047,11 @@ function afterSent(preview) {
 function send() {
   if (sending || sent) return;
   collect();
-  var bad = validate('you') || validate('main'); if (bad) { setMsg(bad[1]); return; }
+  var bad = validate('you') || (PART ? null : validate('main')); if (bad) { setMsg(bad[1]); return; }
   var patient = patientNow(), b = buildStory();
   var payload = { patient: patient, submittedAt: new Date().toISOString(), story: b.story, storyParts: { complaints: b.complaints, general: b.general }, storyEntry: true, storyLang: micLang };
   if (!patient.uid) payload.unlinked = true;
+  if (PART) payload.storyPart = PART;   // GENERALS-PART
   if (S.who === 'other') { payload.storyFor = 'other'; payload.forPerson = { name: clean(S.oName), age: S.oAge || '', sex: S.oSex || '' }; payload.sentBy = { uid: known ? known.uid : '', name: senderName(), phone: senderPhone().replace(/[^\d+]/g, '') }; }   // FOR-WHOM
   if (testMode) { afterSent(b.story); return; }
   sending = true; setMsg('');

@@ -10,8 +10,9 @@
     try {
       var q = new URLSearchParams(location.search), uid = q.get('uid') || '', k = q.get('k') || '', lang = q.get('lang') || '';
       var L = /^(en|hi|gu)$/.test(lang) ? '&lang=' + lang : '';
+      var PT = /^(physical|mental)$/.test(q.get('part') || '') ? '&part=' + q.get('part') : '';   // GENERALS-PART: only the physical / mental general questions
       if (q.get('open') === 'story' && /^[A-Za-z0-9_-]{6,128}$/.test(uid))
-        location.replace('/tell-your-story.html?uid=' + encodeURIComponent(uid) + L);
+        location.replace('/tell-your-story.html?uid=' + encodeURIComponent(uid) + L + PT);
       else if (q.get('open') === 'story' && /^[a-z0-9]{6,16}$/.test(k))   // NPL-S1: the New patient link (the clinic's invite code)
         location.replace('/tell-your-story.html?k=' + k + L);
     } catch (e) { /* an old browser: the portal opens as usual */ }
