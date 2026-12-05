@@ -961,7 +961,7 @@ function renderDone(preview) {
   $('prog').hidden = true; $('bar').hidden = true;
   var h = byDoctor   // BY-DOCTOR
     ? '<div class="ty"><div class="ring" style="color:#163d7a">' + svg(46, 2.6, P_TICK) + '</div>' + h1('Saved to the patient\u2019s record', true)
-      + '<p class="help">The story is now on the patient\u2019s record as a new case waiting for your prescription. Close this tab, go back to the Workspace and press <b>Refresh</b>, then <b>Read story &amp; find rubrics</b>.</p>'
+      + '<p class="help">The case is now on the patient\u2019s record as a new case waiting for your prescription. Close this tab, go back to the Workspace and press <b>Refresh</b>, then <b>Read case &amp; find rubrics</b>.</p>'
     : '<div class="ty"><div class="ring" style="color:#163d7a">' + svg(46, 2.6, P_TICK) + '</div>' + h1(t('thanks'), true)
       + '<p class="help">' + t('doneMsg') + '</p><p class="mini">' + t('closePage') + '</p>';
   if (testMode) h += '<div class="prev"><p class="mini"><b>Test mode: nothing was sent.</b> This is the text Dr. Tiwari would have received:</p><pre id="testOut">' + esc(preview || '') + '</pre>'
