@@ -2469,7 +2469,7 @@ function buildRepertorizeUrlFromSubmission(returnUrl, patient, completeCase) {
   // tool should return to where the doctor actually started.
   params.set('returnUrl', returnUrl);
   const folder = returnUrl.slice(0, returnUrl.lastIndexOf('/') + 1);
-  return folder + 'repertory_standalone_HINGLISH_case_linked.html?' + params.toString();
+  return folder + 'repertory_slim.html?' + params.toString();   // REP-SLIM-ALWAYS: the current Repertory (the old case-linked page is retired)
 }
 
 function onContinueToRepertorizeFromSubmitted() {
