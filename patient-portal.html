@@ -141,6 +141,16 @@
     .ck-chip { font-size: 13.5px; padding: 7px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--white); color: var(--ink); cursor: pointer; font-family: var(--sans); text-align: left; }
     .ck-chip.on { background: var(--teal); color: #fff; border-color: var(--teal); }
     .ck-chip.worse.on { background: #C8962E; border-color: #C8962E; }
+    /* CK-SAME-BETTER: the vertical bar */
+    .ck-ring-wrap { flex-wrap: wrap; }
+    .ck-quick .ck-chip { min-width: 110px; text-align: center; font-size: 15px; padding: 9px 14px; }
+    .ck-bar-hint { font-size: 12.5px; color: var(--ink2); max-width: 140px; }
+    .ck-bar-wrap { display: flex; gap: 6px; align-items: stretch; height: 170px; }
+    .ck-bar { position: relative; width: 34px; height: 100%; border-radius: 17px; background: #E7E2D6; touch-action: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+    .ck-bar:focus { outline: 2px solid var(--teal); outline-offset: 2px; }
+    .ck-bar-fill { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 17px; background: var(--teal); }
+    .ck-bar-knob { position: absolute; left: 50%; width: 30px; height: 30px; margin: 0 0 -15px -15px; border-radius: 50%; background: #fff; border: 3px solid var(--teal); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+    .ck-bar-scale { display: flex; flex-direction: column; justify-content: space-between; font-size: 11px; color: var(--ink2); padding: 0 2px; }
     .ck-overall { margin-top: 16px; padding: 14px 12px; border-radius: 10px; background: #F2EFE8; }
     .ck-overall .ck-name { font-size: 15px; }
     .ck-note { width: 100%; box-sizing: border-box; margin-top: 12px; padding: 10px 12px; font-size: 15px; font-family: var(--sans); border: 1px solid var(--border); border-radius: 6px; min-height: 70px; }
@@ -1239,20 +1249,26 @@ function ckPending() {
   list.sort((a, b) => (b[1].requestedAt || 0) - (a[1].requestedAt || 0));
   return list.length ? { id: list[0][0], rec: list[0][1] } : null;
 }
-// CHECKIN-RING: rating scale as before - -1 worse, 0 same, 1-100 % better. The wheel moves in steps of 5.
-let _ckPrev = {};
-function ckRingSvg(id, rid, v, auto) {
+// CK-SAME-BETTER: the check is asked only in the patient's language (the language the check was sent in, else the page's), and each complaint is
+// answered with Same or Better. Better opens a vertical bar: moving it up (steps of 5, 5..100) fills the circle with that much improvement.
+// The circle only shows the answer. Ratings stay on the same scale: 0 same, 5..100 % better (older checks could also hold -1 worse).
+const CK_T = {
+  en: { h: 'How are you feeling?', intro: 'Since your last prescription, how is each complaint? Tap Same or Better. If it is better, move the bar up to show how much better.', same: 'Same', better: 'Better', bw: 'better', hint: 'Move the bar up: how much better?', overall: 'Overall since your last prescription', auto: 'Worked out from your answers above.', send: 'Send to the doctor', sending: 'Sending…', thanksH: 'Thank you', thanks: 'Your update has reached the doctor.', err: 'Could not send — please check your internet and try again.', tap: 'Tap', worse: 'Worse' },
+  hi: { h: 'आप कैसा महसूस कर रहे हैं?', intro: 'पिछली दवा के बाद से हर तकलीफ़ कैसी है? "वैसा ही" या "बेहतर" चुनिए। बेहतर हो तो पट्टी को ऊपर खिसकाकर बताइए कि कितना बेहतर है।', same: 'वैसा ही', better: 'बेहतर', bw: 'बेहतर', hint: 'पट्टी ऊपर खिसकाइए: कितना बेहतर?', overall: 'पिछली दवा के बाद कुल मिलाकर', auto: 'ऊपर के उत्तरों से अपने-आप निकला।', send: 'डॉक्टर को भेजें', sending: 'भेजा जा रहा है…', thanksH: 'धन्यवाद', thanks: 'आपका अपडेट डॉक्टर तक पहुँच गया है।', err: 'भेजा नहीं जा सका — कृपया इंटरनेट देखें और फिर से कोशिश करें।', tap: 'चुनें', worse: 'बढ़ गया' },
+  gu: { h: 'તમે કેવું અનુભવો છો?', intro: 'છેલ્લી દવા પછી દરેક તકલીફ કેવી છે? "એવું જ" અથવા "સારું" પસંદ કરો. સારું હોય તો પટ્ટી ઉપર ખસેડીને બતાવો કે કેટલું સારું છે.', same: 'એવું જ', better: 'સારું', bw: 'સારું', hint: 'પટ્ટી ઉપર ખસેડો: કેટલું સારું?', overall: 'છેલ્લી દવા પછી એકંદરે', auto: 'ઉપરના જવાબોમાંથી આપોઆપ ગણાયું.', send: 'ડૉક્ટરને મોકલો', sending: 'મોકલાઈ રહ્યું છે…', thanksH: 'આભાર', thanks: 'તમારું અપડેટ ડૉક્ટર સુધી પહોંચી ગયું છે.', err: 'મોકલી શકાયું નહીં — કૃપા કરીને ઇન્ટરનેટ તપાસો અને ફરી પ્રયાસ કરો.', tap: 'પસંદ કરો', worse: 'વધ્યું છે' }
+};
+let _ckLang = 'en';
+function ckT(rec) { const l = rec && /^(en|hi|gu)$/.test(rec.lang || '') ? rec.lang : (/^(en|hi|gu)$/.test(currentLang) ? currentLang : 'en'); _ckLang = l; return CK_T[l]; }
+function ckRingSvg(id, rid, v, auto, T) {
+  T = T || CK_T[_ckLang] || CK_T.en;
   const unset = (v === undefined || v === '' || v === null), worse = v === -1;
   const p = unset || worse ? 0 : Math.max(0, Math.min(100, Number(v)));
-  const C = 2 * Math.PI * 40, ang = p / 100 * 2 * Math.PI;
-  const kx = 50 + 40 * Math.sin(ang), ky = 50 - 40 * Math.cos(ang);
-  const label = unset ? (auto ? '—' : 'Tap') : (worse ? 'Worse' : p + '%');
-  return '<svg class="ck-ring' + (auto ? ' auto' : '') + (worse ? ' worse' : '') + (unset ? ' unset' : '') + '" viewBox="0 0 100 100" data-ring="' + rid + '"' +
-    (auto ? ' role="img" aria-label="Overall ' + label + '"' : ' role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '" onpointerdown="ckDrag(event,\'' + id + '\',\'' + rid + '\')" onkeydown="ckKey(event,\'' + id + '\',\'' + rid + '\')"') + '>' +
+  const C = 2 * Math.PI * 40;
+  const label = unset ? (auto ? '—' : T.tap) : (worse ? T.worse : p + '%'), sub = unset || worse ? '' : (p === 0 ? T.same : T.bw);
+  return '<svg class="ck-ring auto' + (worse ? ' worse' : '') + (unset ? ' unset' : '') + '" viewBox="0 0 100 100" data-ring="' + rid + '" role="img" aria-label="' + mypEsc(label + ' ' + sub) + '">' +
     '<circle class="trk" cx="50" cy="50" r="40"/>' +
     '<circle class="arc" cx="50" cy="50" r="40" transform="rotate(-90 50 50)" stroke-dasharray="' + (C * p / 100).toFixed(2) + ' ' + C.toFixed(2) + '"/>' +
-    (auto ? '' : '<circle class="knob" cx="' + kx.toFixed(2) + '" cy="' + ky.toFixed(2) + '" r="6"/>') +
-    '<text class="pct" x="50" y="' + (auto ? 56 : 53) + '">' + label + '</text>' + (auto || unset ? '' : '<text class="sub" x="50" y="66">better</text>') + '</svg>';
+    '<text class="pct" x="50" y="' + (sub ? 53 : 57) + '"' + (unset && !auto ? ' style="font-size:13px"' : '') + '>' + mypEsc(label) + '</text>' + (sub ? '<text class="sub" x="50" y="67">' + mypEsc(sub) + '</text>' : '') + '</svg>';
 }
 function ckAverage(rec, d) {
   const vals = rec.complaints.map(c => (d.ratings || {})[c.rubricId]).filter(v => v !== undefined && v !== '' && v !== null).map(Number);
@@ -1261,89 +1277,85 @@ function ckAverage(rec, d) {
   return Math.round(vals.reduce((t, v) => t + Math.max(v, 0), 0) / vals.length);
 }
 function ckReady(rec, d) { return rec.complaints.every(c => d.ratings && d.ratings[c.rubricId] !== undefined && d.ratings[c.rubricId] !== '' && d.ratings[c.rubricId] !== null); }
+function ckBarHtml(id, rid, v, T) {   // the vertical bar - 5 % at the bottom, 100 % at the top
+  const p = Math.max(0, Math.min(100, Number(v) || 0));
+  return '<div class="ck-bar-wrap"><div class="ck-bar" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="5" aria-valuemax="100" aria-valuenow="' + p + '" aria-label="' + mypEsc(T.hint) + '" data-bar="' + rid + '" onpointerdown="ckBarDrag(event,\'' + id + '\',\'' + rid + '\')" onkeydown="ckBarKey(event,\'' + id + '\',\'' + rid + '\')">' +
+    '<div class="ck-bar-fill" style="height:' + p + '%"></div><div class="ck-bar-knob" style="bottom:' + p + '%"></div></div>' +
+    '<div class="ck-bar-scale"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div></div>';
+}
+function ckRowInner(id, rid, v, mode, T) {
+  const better = mode === 'better' || (mode === undefined && Number(v) > 0);
+  return '<span data-slot="' + rid + '">' + ckRingSvg(id, rid, v, false, T) + '</span>' +
+    '<div class="ck-quick"><button type="button" class="ck-chip' + (v === 0 ? ' on' : '') + '" onclick="ckSame(\'' + id + '\',\'' + rid + '\')">' + mypEsc(T.same) + '</button>' +
+    '<button type="button" class="ck-chip' + (better ? ' on' : '') + '" onclick="ckBetter(\'' + id + '\',\'' + rid + '\')">' + mypEsc(T.better) + '</button>' +
+    (better ? '<div class="ck-bar-hint">' + mypEsc(T.hint) + '</div>' : '') + '</div>' +
+    (better ? ckBarHtml(id, rid, v, T) : '');
+}
+// Update only what changed (no full re-draw while a finger is moving the bar).
+function ckPaint(id) {
+  const rec = (_checkIns || {})[id]; if (!rec) return;
+  const T = ckT(rec), d = _ckDraft[id] || { ratings: {} };
+  rec.complaints.forEach(c => {
+    const rid = String(c.rubricId), v = d.ratings[rid], row = document.querySelector('[data-row="' + rid + '"] .ck-ring-wrap'); if (!row) return;
+    if (_ckPointer && _ckPointer.rid === rid) {
+      const slot = row.querySelector('[data-slot]'); if (slot) slot.innerHTML = ckRingSvg(id, rid, v, false, T);
+      const bar = row.querySelector('.ck-bar'); if (bar) { bar.setAttribute('aria-valuenow', v); bar.querySelector('.ck-bar-fill').style.height = v + '%'; bar.querySelector('.ck-bar-knob').style.bottom = v + '%'; }
+    } else row.innerHTML = ckRowInner(id, rid, v, (d.mode || {})[rid], T);
+  });
+  const ov = document.getElementById('ckOverall'); if (ov) ov.innerHTML = ckRingSvg(id, 'overall', ckAverage(rec, d), true, T);
+  const btn = document.getElementById('ckSendBtn'); if (btn) btn.disabled = !(ckReady(rec, d) && !_ckBusy);
+}
 function renderCheckIn() {
   const el = document.getElementById('dash-checkin');
   if (!el || _checkIns === null) return;
   const pend = ckPending();
   if (!pend) {
-    if (_ckThanks) { el.style.display = 'block'; el.innerHTML = '<h3>Thank you</h3><p class="ck-thanks">Your update has reached Dr. Tiwari.<br><span lang="hi">आपका अपडेट डॉ. तिवारी तक पहुँच गया है।</span></p>'; }
+    const T0 = CK_T[_ckLang] || CK_T.en;
+    if (_ckThanks) { el.style.display = 'block'; el.innerHTML = '<h3>' + mypEsc(T0.thanksH) + '</h3><p class="ck-thanks">' + mypEsc(T0.thanks) + '</p>'; }
     else el.style.display = 'none';
     return;
   }
   _ckThanks = false;
-  const { id, rec } = pend;
+  const { id, rec } = pend, T = ckT(rec);
   const labels = rec.labels || {};
   const d = _ckDraft[id] || { ratings: {} };
   const rows = rec.complaints.map(c => {
     const l = labels[c.rubricId] || {};
-    const title = l.en || l.kent || c.path || 'Complaint';
+    const title = l.en || c.text || l.kent || c.path || 'Complaint';   // only the line in the patient's language (no second language under it)
     const v = (d.ratings || {})[c.rubricId];
-    return '<div class="ck-row" data-row="' + c.rubricId + '"><div class="ck-name">' + mypEsc(title) + '</div>' + (l.hi ? '<div class="ck-hi">' + mypEsc(l.hi) + '</div>' : '') +
-      '<div class="ck-ring-wrap"><span data-slot="' + c.rubricId + '">' + ckRingSvg(id, c.rubricId, v, false) + '</span>' +
-      '<div class="ck-quick"><button type="button" class="ck-chip worse' + (v === -1 ? ' on' : '') + '" onclick="ckSet(\'' + id + '\',\'' + c.rubricId + '\',-1)">Worse / बढ़ गया</button>' +
-      '<button type="button" class="ck-chip' + (v === 0 ? ' on' : '') + '" onclick="ckSet(\'' + id + '\',\'' + c.rubricId + '\',0)">Same / वैसा ही</button>' +
-      '<button type="button" class="ck-chip' + (v === 100 ? ' on' : '') + '" onclick="ckSet(\'' + id + '\',\'' + c.rubricId + '\',100)">Fully better / पूरी तरह ठीक</button></div></div></div>';
+    return '<div class="ck-row" data-row="' + c.rubricId + '"><div class="ck-name">' + mypEsc(title) + '</div>' +
+      '<div class="ck-ring-wrap">' + ckRowInner(id, String(c.rubricId), v, (d.mode || {})[c.rubricId], T) + '</div></div>';
   }).join('');
   el.style.display = 'block';
-  el.innerHTML = '<h3>How are you feeling?<br><span lang="hi" style="font-size:14px;color:var(--ink2);font-family:var(--sans);font-weight:400">आप कैसा महसूस कर रहे हैं?</span></h3>' +
-    '<p>Since your last prescription, how much better is each complaint? Turn the circle (or tap Worse / Same).<br><span lang="hi">पिछली दवा के बाद से हर तकलीफ़ में कितना सुधार है? गोले को घुमाइए।</span></p>' + rows +
-    '<div class="ck-overall"><div class="ck-name">Overall since your last prescription</div><div class="ck-hi">पिछली दवा के बाद कुल मिलाकर</div>' +
-    '<div class="ck-ring-wrap"><span id="ckOverall">' + ckRingSvg(id, 'overall', ckAverage(rec, d), true) + '</span><div class="ck-hi">Worked out automatically from your answers above.<br>ऊपर के उत्तरों से अपने-आप निकला।</div></div></div>' +
+  el.innerHTML = '<h3>' + mypEsc(T.h) + '</h3><p>' + mypEsc(T.intro) + '</p>' + rows +
+    '<div class="ck-overall"><div class="ck-name">' + mypEsc(T.overall) + '</div>' +
+    '<div class="ck-ring-wrap"><span id="ckOverall">' + ckRingSvg(id, 'overall', ckAverage(rec, d), true, T) + '</span><div class="ck-hi">' + mypEsc(T.auto) + '</div></div></div>' +
     (_ckErr ? '<div class="ck-err">' + mypEsc(_ckErr) + '</div>' : '') +
-    '<button class="ck-send" id="ckSendBtn" onclick="ckSubmit(\'' + id + '\')" ' + ((ckReady(rec, d) && !_ckBusy) ? '' : 'disabled') + '>' + (_ckBusy ? 'Sending…' : 'Send to Dr. Tiwari') + '</button>';
-}
-// Update only what changed (no full re-draw while a finger is dragging the circle).
-function ckPaint(id) {
-  const rec = (_checkIns || {})[id]; if (!rec) return;
-  const d = _ckDraft[id] || { ratings: {} };
-  rec.complaints.forEach(c => {
-    const v = d.ratings[c.rubricId];
-    const slot = document.querySelector('[data-slot="' + c.rubricId + '"]'); if (!slot) return;
-    if (_ckPointer && _ckPointer.rid === String(c.rubricId)) {
-      const svg = slot.firstChild, p = (v === -1 || v === undefined) ? 0 : v, C = 2 * Math.PI * 40, ang = p / 100 * 2 * Math.PI;
-      svg.setAttribute('class', 'ck-ring' + (v === -1 ? ' worse' : '') + (v === undefined ? ' unset' : ''));
-      svg.setAttribute('aria-valuenow', p);
-      svg.querySelector('.arc').setAttribute('stroke-dasharray', (C * p / 100).toFixed(2) + ' ' + C.toFixed(2));
-      const k = svg.querySelector('.knob'); k.setAttribute('cx', (50 + 40 * Math.sin(ang)).toFixed(2)); k.setAttribute('cy', (50 - 40 * Math.cos(ang)).toFixed(2));
-      const t = svg.querySelector('.pct'); t.textContent = v === undefined ? 'Tap' : (v === -1 ? 'Worse' : p + '%');
-    } else slot.innerHTML = ckRingSvg(id, c.rubricId, v, false);
-    const row = document.querySelector('[data-row="' + c.rubricId + '"]');
-    if (row) { const chips = row.querySelectorAll('.ck-chip'); [-1, 0, 100].forEach((x, i) => chips[i] && chips[i].classList.toggle('on', v === x)); }
-  });
-  const ov = document.getElementById('ckOverall'); if (ov) ov.innerHTML = ckRingSvg(id, 'overall', ckAverage(rec, d), true);
-  const btn = document.getElementById('ckSendBtn'); if (btn) btn.disabled = !(ckReady(rec, d) && !_ckBusy);
+    '<button class="ck-send" id="ckSendBtn" onclick="ckSubmit(\'' + id + '\')" ' + ((ckReady(rec, d) && !_ckBusy) ? '' : 'disabled') + '>' + mypEsc(_ckBusy ? T.sending : T.send) + '</button>';
 }
 let _ckPointer = null;
-window.ckSet = function (id, rid, v) {
-  _ckDraft[id] = _ckDraft[id] || { ratings: {} };
-  _ckDraft[id].ratings = _ckDraft[id].ratings || {};
-  _ckDraft[id].ratings[rid] = Number(v);
-  ckPaint(id);
-};
-window.ckDrag = function (ev, id, rid) {
+function ckDraftOf(id) { const d = _ckDraft[id] = _ckDraft[id] || { ratings: {} }; d.ratings = d.ratings || {}; d.mode = d.mode || {}; return d; }
+window.ckSet = function (id, rid, v) { const d = ckDraftOf(id); d.ratings[rid] = Number(v); ckPaint(id); };
+window.ckSame = function (id, rid) { const d = ckDraftOf(id); d.mode[rid] = 'same'; d.ratings[rid] = 0; ckPaint(id); };
+window.ckBetter = function (id, rid) { const d = ckDraftOf(id); d.mode[rid] = 'better'; if (!(Number(d.ratings[rid]) > 0)) d.ratings[rid] = 10; ckPaint(id); };
+window.ckBarDrag = function (ev, id, rid) {
   ev.preventDefault();
-  const svg = ev.currentTarget;
-  _ckPointer = { rid: String(rid) };
-  const cur = ((_ckDraft[id] || {}).ratings || {})[rid];
-  let prev = (cur === undefined || cur === -1) ? 0 : cur;
+  const bar = ev.currentTarget; _ckPointer = { rid: String(rid) };
   const move = function (e) {
-    const r = svg.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-    let a = Math.atan2(dx, -dy); if (a < 0) a += 2 * Math.PI;
-    let pct = Math.round(a / (2 * Math.PI) * 100 / 5) * 5;
-    if (prev >= 70 && pct <= 30) pct = 100; else if (prev <= 30 && pct >= 70) pct = 0; // no jumping across the top
-    prev = pct;
-    _ckDraft[id] = _ckDraft[id] || { ratings: {} }; _ckDraft[id].ratings = _ckDraft[id].ratings || {};
-    _ckDraft[id].ratings[rid] = pct; ckPaint(id);
+    const r = bar.getBoundingClientRect();
+    let pct = Math.round((r.bottom - e.clientY) / r.height * 100 / 5) * 5; pct = Math.max(5, Math.min(100, pct));
+    const d = ckDraftOf(id); d.mode[rid] = 'better'; d.ratings[rid] = pct; ckPaint(id);
   };
-  const up = function () { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); _ckPointer = null; ckPaint(id); };
+  const up = function () { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); _ckPointer = null; };
   window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   move(ev);
 };
-window.ckKey = function (ev, id, rid) {
-  const k = ev.key; if (k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'ArrowUp' && k !== 'ArrowDown') return;
+window.ckBarKey = function (ev, id, rid) {
+  const k = ev.key; if (k !== 'ArrowUp' && k !== 'ArrowDown' && k !== 'ArrowLeft' && k !== 'ArrowRight') return;
   ev.preventDefault();
-  const cur = ((_ckDraft[id] || {}).ratings || {})[rid]; const base = (cur === undefined || cur === -1) ? 0 : cur;
-  window.ckSet(id, rid, Math.max(0, Math.min(100, base + ((k === 'ArrowRight' || k === 'ArrowUp') ? 5 : -5))));
+  const d = ckDraftOf(id), base = Number(d.ratings[rid]) || 10;
+  d.mode[rid] = 'better'; d.ratings[rid] = Math.max(5, Math.min(100, base + ((k === 'ArrowUp' || k === 'ArrowRight') ? 5 : -5)));
+  _ckPointer = { rid: String(rid) }; ckPaint(id); _ckPointer = null;
 };
 window.ckSubmit = async function (id) {
   if (_ckBusy) return;
@@ -1365,7 +1377,7 @@ window.ckSubmit = async function (id) {
     delete _ckDraft[id]; _ckThanks = true;
   } catch (e) {
     console.error('check-in submit failed:', e);
-    _ckErr = 'Could not send — please check your internet and try again.';
+    _ckErr = (CK_T[_ckLang] || CK_T.en).err;
   }
   _ckBusy = false; renderCheckIn();
 };
