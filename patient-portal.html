@@ -1253,9 +1253,9 @@ function ckPending() {
 // answered with Same or Better. Better opens a vertical bar: moving it up (steps of 5, 5..100) fills the circle with that much improvement.
 // The circle only shows the answer. Ratings stay on the same scale: 0 same, 5..100 % better (older checks could also hold -1 worse).
 const CK_T = {
-  en: { h: 'How are you feeling?', intro: 'Since your last prescription, how is each complaint? Tap Same or Better. If it is better, move the bar up to show how much better.', same: 'Same', better: 'Better', bw: 'better', hint: 'Move the bar up: how much better?', overall: 'Overall since your last prescription', auto: 'Worked out from your answers above.', send: 'Send to the doctor', sending: 'Sending…', thanksH: 'Thank you', thanks: 'Your update has reached the doctor.', err: 'Could not send — please check your internet and try again.', tap: 'Tap', worse: 'Worse' },
-  hi: { h: 'आप कैसा महसूस कर रहे हैं?', intro: 'पिछली दवा के बाद से हर तकलीफ़ कैसी है? "वैसा ही" या "बेहतर" चुनिए। बेहतर हो तो पट्टी को ऊपर खिसकाकर बताइए कि कितना बेहतर है।', same: 'वैसा ही', better: 'बेहतर', bw: 'बेहतर', hint: 'पट्टी ऊपर खिसकाइए: कितना बेहतर?', overall: 'पिछली दवा के बाद कुल मिलाकर', auto: 'ऊपर के उत्तरों से अपने-आप निकला।', send: 'डॉक्टर को भेजें', sending: 'भेजा जा रहा है…', thanksH: 'धन्यवाद', thanks: 'आपका अपडेट डॉक्टर तक पहुँच गया है।', err: 'भेजा नहीं जा सका — कृपया इंटरनेट देखें और फिर से कोशिश करें।', tap: 'चुनें', worse: 'बढ़ गया' },
-  gu: { h: 'તમે કેવું અનુભવો છો?', intro: 'છેલ્લી દવા પછી દરેક તકલીફ કેવી છે? "એવું જ" અથવા "સારું" પસંદ કરો. સારું હોય તો પટ્ટી ઉપર ખસેડીને બતાવો કે કેટલું સારું છે.', same: 'એવું જ', better: 'સારું', bw: 'સારું', hint: 'પટ્ટી ઉપર ખસેડો: કેટલું સારું?', overall: 'છેલ્લી દવા પછી એકંદરે', auto: 'ઉપરના જવાબોમાંથી આપોઆપ ગણાયું.', send: 'ડૉક્ટરને મોકલો', sending: 'મોકલાઈ રહ્યું છે…', thanksH: 'આભાર', thanks: 'તમારું અપડેટ ડૉક્ટર સુધી પહોંચી ગયું છે.', err: 'મોકલી શકાયું નહીં — કૃપા કરીને ઇન્ટરનેટ તપાસો અને ફરી પ્રયાસ કરો.', tap: 'પસંદ કરો', worse: 'વધ્યું છે' }
+  en: { h: 'How are you feeling?', intro: 'Since your last prescription, how is each complaint? Tap Same or Better. If it is better, move the bar up to show how much better.', same: 'Same', sameLast: 'Same as last time', introC: 'How is each complaint now? Each one starts where it was at your last follow-up. Change only what has changed: tap Better and move the bar up or down.', better: 'Better', bw: 'better', hint: 'Move the bar up: how much better?', overall: 'Overall since your last prescription', overallC: 'Overall now', auto: 'Worked out from your answers above.', send: 'Send to the doctor', sending: 'Sending…', thanksH: 'Thank you', thanks: 'Your update has reached the doctor.', err: 'Could not send — please check your internet and try again.', tap: 'Tap', worse: 'Worse' },
+  hi: { h: 'आप कैसा महसूस कर रहे हैं?', intro: 'पिछली दवा के बाद से हर तकलीफ़ कैसी है? "वैसा ही" या "बेहतर" चुनिए। बेहतर हो तो पट्टी को ऊपर खिसकाकर बताइए कि कितना बेहतर है।', same: 'वैसा ही', sameLast: 'पिछली बार जैसा', introC: 'अब हर तकलीफ़ कैसी है? हर तकलीफ़ वहीं से शुरू है जहाँ पिछले फ़ॉलो-अप में थी। जो बदला है, सिर्फ़ वही बदलिए: "बेहतर" चुनकर पट्टी ऊपर या नीचे खिसकाइए।', better: 'बेहतर', bw: 'बेहतर', hint: 'पट्टी ऊपर खिसकाइए: कितना बेहतर?', overall: 'पिछली दवा के बाद कुल मिलाकर', overallC: 'अब कुल मिलाकर', auto: 'ऊपर के उत्तरों से अपने-आप निकला।', send: 'डॉक्टर को भेजें', sending: 'भेजा जा रहा है…', thanksH: 'धन्यवाद', thanks: 'आपका अपडेट डॉक्टर तक पहुँच गया है।', err: 'भेजा नहीं जा सका — कृपया इंटरनेट देखें और फिर से कोशिश करें।', tap: 'चुनें', worse: 'बढ़ गया' },
+  gu: { h: 'તમે કેવું અનુભવો છો?', intro: 'છેલ્લી દવા પછી દરેક તકલીફ કેવી છે? "એવું જ" અથવા "સારું" પસંદ કરો. સારું હોય તો પટ્ટી ઉપર ખસેડીને બતાવો કે કેટલું સારું છે.', same: 'એવું જ', sameLast: 'ગયા વખત જેવું', introC: 'હવે દરેક તકલીફ કેવી છે? દરેક તકલીફ ગયા ફોલો-અપમાં હતી ત્યાંથી શરૂ થાય છે. જે બદલાયું હોય તે જ બદલો: "સારું" પસંદ કરી પટ્ટી ઉપર કે નીચે ખસેડો.', better: 'સારું', bw: 'સારું', hint: 'પટ્ટી ઉપર ખસેડો: કેટલું સારું?', overall: 'છેલ્લી દવા પછી એકંદરે', overallC: 'હવે એકંદરે', auto: 'ઉપરના જવાબોમાંથી આપોઆપ ગણાયું.', send: 'ડૉક્ટરને મોકલો', sending: 'મોકલાઈ રહ્યું છે…', thanksH: 'આભાર', thanks: 'તમારું અપડેટ ડૉક્ટર સુધી પહોંચી ગયું છે.', err: 'મોકલી શકાયું નહીં — કૃપા કરીને ઇન્ટરનેટ તપાસો અને ફરી પ્રયાસ કરો.', tap: 'પસંદ કરો', worse: 'વધ્યું છે' }
 };
 let _ckLang = 'en';
 function ckT(rec) { const l = rec && /^(en|hi|gu)$/.test(rec.lang || '') ? rec.lang : (/^(en|hi|gu)$/.test(currentLang) ? currentLang : 'en'); _ckLang = l; return CK_T[l]; }
@@ -1283,10 +1283,18 @@ function ckBarHtml(id, rid, v, T) {   // the vertical bar - 5 % at the bottom, 1
     '<div class="ck-bar-fill" style="height:' + p + '%"></div><div class="ck-bar-knob" style="bottom:' + p + '%"></div></div>' +
     '<div class="ck-bar-scale"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div></div>';
 }
+// FU-CARRY: the last rating of each complaint (rec.last, from the clinic) - the check starts from it; "Same as last time" keeps it
+function ckLastV(id, rid) { const l = (((_checkIns || {})[id] || {}).last || {})[rid]; return l === undefined || l === null || isNaN(Number(l)) ? undefined : Number(l); }
+function ckSeed(id, rec) {
+  if (_ckDraft[id] || !rec || !rec.last) return;
+  const d = ckDraftOf(id); rec.complaints.forEach(c => { const rid = String(c.rubricId), lv = ckLastV(id, rid); if (lv === undefined || lv < 0) return; d.ratings[rid] = lv; d.mode[rid] = 'same'; });
+}
 function ckRowInner(id, rid, v, mode, T) {
+  const lv = ckLastV(id, rid), carry = lv !== undefined && lv > 0;
   const better = mode === 'better' || (mode === undefined && Number(v) > 0);
+  const sameOn = mode === 'same' || (mode === undefined && v === 0);
   return '<span data-slot="' + rid + '">' + ckRingSvg(id, rid, v, false, T) + '</span>' +
-    '<div class="ck-quick"><button type="button" class="ck-chip' + (v === 0 ? ' on' : '') + '" onclick="ckSame(\'' + id + '\',\'' + rid + '\')">' + mypEsc(T.same) + '</button>' +
+    '<div class="ck-quick"><button type="button" class="ck-chip' + (sameOn ? ' on' : '') + '" onclick="ckSame(\'' + id + '\',\'' + rid + '\')">' + mypEsc(carry ? T.sameLast : T.same) + '</button>' +
     '<button type="button" class="ck-chip' + (better ? ' on' : '') + '" onclick="ckBetter(\'' + id + '\',\'' + rid + '\')">' + mypEsc(T.better) + '</button>' +
     (better ? '<div class="ck-bar-hint">' + mypEsc(T.hint) + '</div>' : '') + '</div>' +
     (better ? ckBarHtml(id, rid, v, T) : '');
@@ -1317,6 +1325,8 @@ function renderCheckIn() {
   }
   _ckThanks = false;
   const { id, rec } = pend, T = ckT(rec);
+  ckSeed(id, rec);   // FU-CARRY
+  const carried = rec.last && rec.complaints.some(c => (ckLastV(id, String(c.rubricId)) || 0) > 0);
   const labels = rec.labels || {};
   const d = _ckDraft[id] || { ratings: {} };
   const rows = rec.complaints.map(c => {
@@ -1327,8 +1337,8 @@ function renderCheckIn() {
       '<div class="ck-ring-wrap">' + ckRowInner(id, String(c.rubricId), v, (d.mode || {})[c.rubricId], T) + '</div></div>';
   }).join('');
   el.style.display = 'block';
-  el.innerHTML = '<h3>' + mypEsc(T.h) + '</h3><p>' + mypEsc(T.intro) + '</p>' + rows +
-    '<div class="ck-overall"><div class="ck-name">' + mypEsc(T.overall) + '</div>' +
+  el.innerHTML = '<h3>' + mypEsc(T.h) + '</h3><p>' + mypEsc(carried ? T.introC : T.intro) + '</p>' + rows +
+    '<div class="ck-overall"><div class="ck-name">' + mypEsc(carried ? T.overallC : T.overall) + '</div>' +
     '<div class="ck-ring-wrap"><span id="ckOverall">' + ckRingSvg(id, 'overall', ckAverage(rec, d), true, T) + '</span><div class="ck-hi">' + mypEsc(T.auto) + '</div></div></div>' +
     (_ckErr ? '<div class="ck-err">' + mypEsc(_ckErr) + '</div>' : '') +
     '<button class="ck-send" id="ckSendBtn" onclick="ckSubmit(\'' + id + '\')" ' + ((ckReady(rec, d) && !_ckBusy) ? '' : 'disabled') + '>' + mypEsc(_ckBusy ? T.sending : T.send) + '</button>';
@@ -1336,7 +1346,7 @@ function renderCheckIn() {
 let _ckPointer = null;
 function ckDraftOf(id) { const d = _ckDraft[id] = _ckDraft[id] || { ratings: {} }; d.ratings = d.ratings || {}; d.mode = d.mode || {}; return d; }
 window.ckSet = function (id, rid, v) { const d = ckDraftOf(id); d.ratings[rid] = Number(v); ckPaint(id); };
-window.ckSame = function (id, rid) { const d = ckDraftOf(id); d.mode[rid] = 'same'; d.ratings[rid] = 0; ckPaint(id); };
+window.ckSame = function (id, rid) { const d = ckDraftOf(id), lv = ckLastV(id, rid); d.mode[rid] = 'same'; d.ratings[rid] = lv !== undefined && lv > 0 ? lv : 0; ckPaint(id); };   // FU-CARRY
 window.ckBetter = function (id, rid) { const d = ckDraftOf(id); d.mode[rid] = 'better'; if (!(Number(d.ratings[rid]) > 0)) d.ratings[rid] = 10; ckPaint(id); };
 window.ckBarDrag = function (ev, id, rid) {
   ev.preventDefault();
